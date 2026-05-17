@@ -1,52 +1,21 @@
 // telas/TelaTarefas.js
-// Versão final: tela de Tarefas com modal de criação integrado
+// Tela de Tarefas — carrega tickets da API e permite criar novos.
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, FlatList,
   TouchableOpacity, StyleSheet, SafeAreaView,
+  ActivityIndicator, Alert,
 } from 'react-native';
 
-import cores              from '../../constantes/cores';
-import CabecalhoTela      from '../../componentes/issoeumatentativa/CabecalhoTela';
-import CampoBusca         from '../../componentes/issoeumatentativa/CampoBusca';
-import CartaoTarefa       from '../../componentes/issoeumatentativa/CartaoTarefa';
-import ModalNovaTarefa    from '../../componentes/issoeumatentativa/ModalNovaTarefa';
+import cores           from '../../constantes/cores';
+import CabecalhoTela   from '../../componentes/issoeumatentativa/CabecalhoTela';
+import CampoBusca      from '../../componentes/issoeumatentativa/CampoBusca';
+import CartaoTarefa    from '../../componentes/issoeumatentativa/CartaoTarefa';
+import ModalNovaTarefa from '../../componentes/issoeumatentativa/ModalNovaTarefa';
+import { useAuth }     from '../../contextos/AuthContext';
+import { listarTickets, criarTicket } from '../../api/apiService';
 
-// ─────────────────────────────────────────────
-// Dados de exemplo (futuramente virão da API)
-// ─────────────────────────────────────────────
-const tarefasIniciais = [
-  {
-    id: '1',
-    titulo: 'Conciliar extratos bancários de março',
-    descricao: 'Conferir e conciliar os extratos de todas as contas bancárias dos clientes',
-    prioridade: 'alta',
-    status: 'Em Progresso',
-    responsavel: 'João P.',
-    dataLimite: '17/03/2025',
-  },
-  {
-    id: '2',
-    titulo: 'Apurar impostos sobre faturamento',
-    descricao: 'Calcular PIS, COFINS e ISS dos clientes do Simples Nacional',
-    prioridade: 'alta',
-    status: 'Em Progresso',
-    responsavel: 'Ana S.',
-    dataLimite: '19/03/2025',
-  },
-  {
-    id: '3',
-    titulo: 'Emitir notas fiscais do mês',
-    descricao: 'Emitir NF-e para todos os serviços prestados no mês de março',
-    prioridade: 'media',
-    status: 'Pendente',
-    responsavel: 'Carlos M.',
-    dataLimite: '25/03/2025',
-  },
-];
-
-// Calcula os números dos cards de estatística
 function calcularEstatisticas(tarefas) {
   return {
     total:       tarefas.length,
@@ -56,87 +25,111 @@ function calcularEstatisticas(tarefas) {
   };
 }
 
-// ─────────────────────────────────────────────
-// Componente da tela
-// ─────────────────────────────────────────────
 export default function TelaTarefas() {
-  // Lista de tarefas (começa com os dados de exemplo)
-  const [tarefas, setTarefas] = useState(tarefasIniciais);
 
-  // Texto digitado na busca
-  const [textoBusca, setTextoBusca] = useState('');
+  const { usuario }  = useAuth();
 
-  // Controla se o modal está aberto
+  const [tarefas,     setTarefas]     = useState([]);
+  const [textoBusca,  setTextoBusca]  = useState('');
   const [modalAberto, setModalAberto] = useState(false);
+  const [carregando,  setCarregando]  = useState(true);
 
-  // Filtra as tarefas conforme o texto digitado
+  // ── Carrega tickets da API ao montar a tela ───────────────────────────────
+  const carregarTarefas = useCallback(async () => {
+    setCarregando(true);
+    try {
+      const dados = await listarTickets();
+      // Normaliza o campo "id" para string (FlatList precisa de string no keyExtractor)
+      setTarefas(dados.map(t => ({ ...t, id: String(t.id) })));
+    } catch (erro) {
+      Alert.alert('Erro', 'Não foi possível carregar as tarefas.');
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregarTarefas();
+  }, [carregarTarefas]);
+
+  // ── Cria nova tarefa via API e atualiza a lista ───────────────────────────
+  async function adicionarTarefa(dadosFormulario) {
+    try {
+      const criada = await criarTicket({
+        titulo:        dadosFormulario.titulo,
+        descricao:     dadosFormulario.descricao,
+        prioridade:    dadosFormulario.prioridade,
+        status:        dadosFormulario.status,
+        responsavelId: dadosFormulario.responsavelId,  // int
+        dataLimite:    dadosFormulario.dataLimite,      // "dd/MM/yyyy"
+      });
+
+      // Adiciona o ticket retornado pela API no topo da lista
+      setTarefas(anteriores => [
+        { ...criada, id: String(criada.id) },
+        ...anteriores,
+      ]);
+    } catch (erro) {
+      Alert.alert('Erro', 'Não foi possível criar a tarefa. Tente novamente.');
+    }
+  }
+
   const tarefasFiltradas = tarefas.filter(tarefa =>
     tarefa.titulo.toLowerCase().includes(textoBusca.toLowerCase())
   );
 
-  // Estatísticas calculadas com base nas tarefas atuais
   const estatisticas = calcularEstatisticas(tarefas);
-
-  // Função chamada quando o modal cria uma nova tarefa
-  function adicionarTarefa(novaTarefa) {
-    // Adiciona a nova tarefa no início da lista
-    setTarefas(tarefasAntigas => [novaTarefa, ...tarefasAntigas]);
-  }
 
   return (
     <SafeAreaView style={estilos.tela}>
 
-      {/* ── 1. Cabeçalho laranja ── */}
       <CabecalhoTela
-        nomeUsuario="João"
+        nomeUsuario={usuario?.nome ?? 'Usuário'}
         estatisticas={estatisticas}
       />
 
-      {/* ── 2. Corpo da tela ── */}
       <View style={estilos.corpo}>
-
-        {/* Linha: título + botão Nova Tarefa */}
         <View style={estilos.linhaTitulo}>
           <Text style={estilos.tituloSecao}>Tarefas</Text>
           <TouchableOpacity
             style={estilos.botaoNova}
-            onPress={() => setModalAberto(true)} // abre o modal
+            onPress={() => setModalAberto(true)}
           >
             <Text style={estilos.textoBotaoNova}>+ Nova Tarefa</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Campo de busca */}
-        <CampoBusca
-          valor={textoBusca}
-          aoMudar={setTextoBusca}
-        />
+        <CampoBusca valor={textoBusca} aoMudar={setTextoBusca} />
 
-        {/* Lista de tarefas filtrada */}
-        <FlatList
-          data={tarefasFiltradas}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <CartaoTarefa
-              tarefa={item}
-              aoClicar={() => console.log('Abrir tarefa:', item.titulo)}
-            />
-          )}
-          ListEmptyComponent={
-            <Text style={estilos.semResultados}>
-              Nenhuma tarefa encontrada.
-            </Text>
-          }
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
-        />
+        {carregando ? (
+          <ActivityIndicator
+            size="large"
+            color={cores.primaria}
+            style={{ marginTop: 40 }}
+          />
+        ) : (
+          <FlatList
+            data={tarefasFiltradas}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <CartaoTarefa
+                tarefa={item}
+                aoClicar={() => console.log('Abrir tarefa:', item.titulo)}
+              />
+            )}
+            ListEmptyComponent={
+              <Text style={estilos.semResultados}>Nenhuma tarefa encontrada.</Text>
+            }
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 20 }}
+          />
+        )}
       </View>
 
-      {/* ── 3. Modal de Nova Tarefa ── */}
       <ModalNovaTarefa
         visivel={modalAberto}
         aoFechar={() => setModalAberto(false)}
-        aoCriarTarefa={adicionarTarefa}   // ← recebe a tarefa criada
+        aoCriarTarefa={adicionarTarefa}
       />
 
     </SafeAreaView>
@@ -144,47 +137,26 @@ export default function TelaTarefas() {
 }
 
 const estilos = StyleSheet.create({
-  tela: {
-    flex: 1,
-    backgroundColor: cores.laranja,
-  },
+  tela: { flex: 1, backgroundColor: cores.laranja },
   corpo: {
     flex: 1,
     backgroundColor: cores.fundoCard,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    marginTop: -12,
-    paddingTop: 18,
-    paddingHorizontal: 16,
-    gap: 12,
+    borderTopLeftRadius: 22, borderTopRightRadius: 22,
+    marginTop: -12, paddingTop: 18, paddingHorizontal: 16, gap: 12,
   },
-  linhaTitulo: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
+  linhaTitulo: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   tituloSecao: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: cores.textoPrincipal,
-    fontFamily: 'Courier New',
+    fontSize: 18, fontWeight: 'bold',
+    color: cores.textoPrincipal, fontFamily: 'Courier New',
   },
   botaoNova: {
     backgroundColor: cores.laranjaBotao,
-    borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
+    borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12,
   },
   textoBotaoNova: {
-    color: cores.branco,
-    fontWeight: 'bold',
-    fontSize: 12,
-    fontFamily: 'Courier New',
+    color: cores.branco, fontWeight: 'bold', fontSize: 12, fontFamily: 'Courier New',
   },
   semResultados: {
-    textAlign: 'center',
-    color: cores.textoSuave,
-    marginTop: 32,
-    fontFamily: 'Courier New',
+    textAlign: 'center', color: cores.textoSuave, marginTop: 32, fontFamily: 'Courier New',
   },
 });

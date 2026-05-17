@@ -1,69 +1,77 @@
 // componentes/ModalConviteMembro.js
-// Modal para convidar um novo membro para a equipe.
-// Campos: Email + Função (Membro ou Admin)
+// Modal para adicionar um novo membro — chama POST /api/users via TelaEquipe.
 
 import React, { useState } from 'react';
-import { Alert } from 'react-native';
+import { View, Alert, StyleSheet } from 'react-native';
 
-// Componentes já criados sendo reutilizados
 import ModalBase      from '../../componentes/issoeumatentativa/ModalBase';
 import CabecalhoModal from '../../componentes/issoeumatentativa/CabecalhoModal';
 import CampoTexto     from '../../componentes/issoeumatentativa/CampoTexto';
+import CampoSenha     from '../../componentes/issoeumatentativa/CampoSenha';
 import SeletorOpcoes  from '../../componentes/issoeumatentativa/SeletorOpcoes';
 import BotaoPrimario  from '../../componentes/issoeumatentativa/BotaoPrimario';
 
-// Opções do seletor de função
 const opcoesFuncao = [
-  { texto: 'Membro', valor: 'membro' },
-  { texto: 'Admin',  valor: 'admin'  },
+  { texto: 'Membro', valor: 'user'  },
+  { texto: 'Admin',  valor: 'admin' },
 ];
 
 export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
 
-  // Estado dos campos do formulário
-  const [email,  setEmail]  = useState('');
-  const [funcao, setFuncao] = useState('membro');
+  const [nome,  setNome]  = useState('');
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [funcao, setFuncao] = useState('user');
 
-  // Limpa o formulário ao fechar
   function handleFechar() {
+    setNome('');
     setEmail('');
-    setFuncao('membro');
+    setSenha('');
+    setFuncao('user');
     aoFechar();
   }
 
-  // Valida e envia o convite
-  function handleEnviarConvite() {
+  async function handleEnviarConvite() {
 
-    // Validação simples de email
-    if (!email.trim()) {
-      Alert.alert('Campo obrigatório', 'Por favor, informe o e-mail do membro.');
+    if (!nome.trim()) {
+      Alert.alert('Campo obrigatório', 'Por favor, informe o nome do membro.');
       return;
     }
-    if (!email.includes('@')) {
+    if (!email.trim() || !email.includes('@')) {
       Alert.alert('E-mail inválido', 'Por favor, informe um e-mail válido.');
       return;
     }
+    if (!senha || senha.length < 4) {
+      Alert.alert('Senha inválida', 'A senha deve ter pelo menos 4 caracteres.');
+      return;
+    }
 
-    // Chama a função da tela pai passando os dados do convite
-    aoConvidar({ email: email.trim(), funcao });
+    // Passa para TelaEquipe, que faz o POST na API
+    await aoConvidar({
+      nome:  nome.trim(),
+      email: email.trim(),
+      senha,
+      funcao,
+    });
 
-    // Limpa e fecha
     handleFechar();
-
-    // Confirmação visual para o usuário
-    Alert.alert('Convite enviado!', `Um convite foi enviado para ${email}.`);
+    Alert.alert('✅ Membro adicionado!', `${nome} foi adicionado à equipe.`);
   }
 
   return (
     <ModalBase visivel={visivel} aoFechar={handleFechar}>
 
-      {/* Cabeçalho: título + botão ✕ */}
-      <CabecalhoModal
-        titulo="Convidar Membro"
-        aoFechar={handleFechar}
+      <CabecalhoModal titulo="Adicionar Membro" aoFechar={handleFechar} />
+
+      <CampoTexto
+        rotulo="Nome"
+        placeholder="Nome completo"
+        valor={nome}
+        aoMudar={setNome}
       />
 
-      {/* Campo: Email */}
+      <View style={estilos.espaco} />
+
       <CampoTexto
         rotulo="Email"
         placeholder="email@exemplo.com"
@@ -71,7 +79,17 @@ export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
         aoMudar={setEmail}
       />
 
-      {/* Seletor: Função (Membro ou Admin) */}
+      <View style={estilos.espaco} />
+
+      <CampoSenha
+        rotulo="Senha inicial"
+        placeholder="Mínimo 4 caracteres"
+        valor={senha}
+        aoMudar={setSenha}
+      />
+
+      <View style={estilos.espaco} />
+
       <SeletorOpcoes
         rotulo="Função"
         opcoes={opcoesFuncao}
@@ -79,12 +97,18 @@ export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
         aoMudar={setFuncao}
       />
 
-      {/* Botão: Enviar Convite */}
+      <View style={estilos.espacoGrande} />
+
       <BotaoPrimario
-        texto="✉️  Enviar Convite"
+        texto="✉️  Adicionar Membro"
         aoClicar={handleEnviarConvite}
       />
 
     </ModalBase>
   );
 }
+
+const estilos = StyleSheet.create({
+  espaco:       { height: 14 },
+  espacoGrande: { height: 24 },
+});

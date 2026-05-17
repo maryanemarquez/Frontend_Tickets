@@ -1,31 +1,31 @@
 // telas/TelaLogin.js
 // Primeira tela do app — autenticação do usuário.
-// Composta por: header laranja + formulário de login.
 
 import React, { useState } from 'react';
 import {
   View, Text, TouchableOpacity,
   ScrollView, StyleSheet,
-  SafeAreaView, Alert,
+  SafeAreaView, Alert, ActivityIndicator,
 } from 'react-native';
 
-// Componentes reutilizados de outras telas
 import cores           from '../../constantes/cores';
 import CampoTexto      from '../../componentes/issoeumatentativa/CampoTexto';
 import CampoSenha      from '../../componentes/issoeumatentativa/CampoSenha';
 import BotaoPrimario   from '../../componentes/issoeumatentativa/BotaoPrimario';
 import BotaoSecundario from '../../componentes/issoeumatentativa/BotaoSecundario';
+import { loginApi }    from '../../api/apiService';
+import { useAuth }     from '../../contextos/AuthContext';
 
 export default function TelaLogin({ navigation }) {
 
-  // ── Estado dos campos ────────────────────────────
-  const [email, setEmail]   = useState('');
-  const [senha, setSenha]   = useState('');
+  const [email,       setEmail]       = useState('');
+  const [senha,       setSenha]       = useState('');
+  const [carregando,  setCarregando]  = useState(false);
 
-  // ── Validação e login ────────────────────────────
-  function handleEntrar() {
+  const { login } = useAuth();
 
-    // Validação simples dos campos
+  async function handleEntrar() {
+
     if (!email.trim()) {
       Alert.alert('Campo obrigatório', 'Por favor, informe seu e-mail.');
       return;
@@ -39,17 +39,25 @@ export default function TelaLogin({ navigation }) {
       return;
     }
 
-    // Aqui futuramente chamará a API de autenticação
-    // Por enquanto, navega diretamente para as abas principais
-    navigation.replace('Abas'); // substitui o login pelas abas (sem voltar)
+    setCarregando(true);
+    try {
+      // POST /api/auth/login → { id, nome, email, permissoes }
+      const dados = await loginApi(email.trim(), senha);
+      login(dados);                   // salva no AuthContext
+      navigation.replace('Abas');     // navega para as abas principais
+    } catch (erro) {
+      const msg = erro.response?.data?.message
+        ?? 'Verifique suas credenciais e tente novamente.';
+      Alert.alert('Falha no login', msg);
+    } finally {
+      setCarregando(false);
+    }
   }
 
-  // ── Navega para a tela de cadastro ──────────────
   function handleCadastrar() {
     navigation.navigate('Cadastro');
   }
 
-  // ── Esqueci a senha ─────────────────────────────
   function handleEsqueciSenha() {
     Alert.alert(
       'Recuperar senha',
@@ -68,28 +76,21 @@ export default function TelaLogin({ navigation }) {
 
         {/* ── 1. Header laranja com logo e nome do app ── */}
         <View style={estilos.header}>
-
-          {/* Logo — quadrado arredondado com ícone */}
           <View style={estilos.logoBox}>
-            {/* Substitua pelo ícone real do seu app */}
             <Text style={estilos.logoIcone}>📋</Text>
           </View>
-
           <Text style={estilos.appNome}>TaskFlow</Text>
           <Text style={estilos.appSub}>Gerencie suas tarefas com facilidade</Text>
-
         </View>
 
         {/* ── 2. Corpo branco com o formulário ── */}
         <View style={estilos.corpo}>
 
-          {/* Boas-vindas */}
           <Text style={estilos.boasVindas}>Bem-vindo de volta! 👋</Text>
           <Text style={estilos.instrucao}>Faça login para continuar</Text>
 
           <View style={estilos.espacoMedio} />
 
-          {/* Campo: E-mail */}
           <CampoTexto
             rotulo="E-mail"
             placeholder="seu@email.com"
@@ -99,7 +100,6 @@ export default function TelaLogin({ navigation }) {
 
           <View style={estilos.espacoPequeno} />
 
-          {/* Campo: Senha com olho */}
           <CampoSenha
             rotulo="Senha"
             placeholder="Digite sua senha"
@@ -107,25 +107,20 @@ export default function TelaLogin({ navigation }) {
             aoMudar={setSenha}
           />
 
-          {/* Link: Esqueci minha senha */}
-          <TouchableOpacity
-            onPress={handleEsqueciSenha}
-            style={estilos.linkEsqueci}
-          >
+          <TouchableOpacity onPress={handleEsqueciSenha} style={estilos.linkEsqueci}>
             <Text style={estilos.textoEsqueci}>Esqueci minha senha</Text>
           </TouchableOpacity>
 
           <View style={estilos.espacoMedio} />
 
-          {/* ── Botão ENTRAR — destaque principal ── */}
-          <BotaoPrimario
-            texto="→  Entrar"
-            aoClicar={handleEntrar}
-          />
+          {carregando ? (
+            <ActivityIndicator size="large" color={cores.primaria} />
+          ) : (
+            <BotaoPrimario texto="→  Entrar" aoClicar={handleEntrar} />
+          )}
 
           <View style={estilos.espacoMedio} />
 
-          {/* Divisor "ou" */}
           <View style={estilos.divisorLinha}>
             <View style={estilos.linha} />
             <Text style={estilos.divisorTexto}>ou</Text>
@@ -134,34 +129,21 @@ export default function TelaLogin({ navigation }) {
 
           <View style={estilos.espacoPequeno} />
 
-          {/* ── Botão CADASTRE-SE — destaque secundário ── */}
           <View style={estilos.cadastroRow}>
             <Text style={estilos.cadastroTexto}>Não tem uma conta?</Text>
-            <BotaoSecundario
-              texto="Cadastre-se"
-              aoClicar={handleCadastrar}
-            />
+            <BotaoSecundario texto="Cadastre-se" aoClicar={handleCadastrar} />
           </View>
 
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const estilos = StyleSheet.create({
+  tela:   { flex: 1, backgroundColor: cores.laranja },
+  scroll: { flexGrow: 1 },
 
-  // ── Estrutura geral ──────────────────────────────
-  tela: {
-    flex: 1,
-    backgroundColor: cores.laranja, // laranja aparece atrás do header
-  },
-  scroll: {
-    flexGrow: 1,
-  },
-
-  // ── Header laranja ───────────────────────────────
   header: {
     backgroundColor: cores.laranja,
     paddingTop: 52,
@@ -170,98 +152,54 @@ const estilos = StyleSheet.create({
     gap: 10,
   },
   logoBox: {
-    width: 72,
-    height: 72,
+    width: 72, height: 72,
     backgroundColor: 'rgba(255,255,255,0.28)',
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,
   },
-  logoIcone: {
-    fontSize: 34,
-  },
+  logoIcone: { fontSize: 34 },
   appNome: {
-    color: cores.branco,
-    fontSize: 24,
-    fontWeight: 'bold',
-    fontFamily: 'Courier New',
-    letterSpacing: 0.5,
+    color: cores.branco, fontSize: 24, fontWeight: 'bold',
+    fontFamily: 'Courier New', letterSpacing: 0.5,
   },
   appSub: {
-    color: 'rgba(255,255,255,0.84)',
-    fontSize: 13,
-    fontFamily: 'Courier New',
-    textAlign: 'center',
+    color: 'rgba(255,255,255,0.84)', fontSize: 13,
+    fontFamily: 'Courier New', textAlign: 'center',
   },
 
-  // ── Corpo do formulário ──────────────────────────
   corpo: {
     flex: 1,
     backgroundColor: cores.fundoCard,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    marginTop: -18,          // sobe sobre o header
-    padding: 28,
-    paddingTop: 32,
+    borderTopLeftRadius: 26, borderTopRightRadius: 26,
+    marginTop: -18, padding: 28, paddingTop: 32,
   },
   boasVindas: {
-    fontSize: 21,
-    fontWeight: 'bold',
-    color: cores.textoPrincipal,
-    fontFamily: 'Courier New',
+    fontSize: 21, fontWeight: 'bold',
+    color: cores.textoPrincipal, fontFamily: 'Courier New',
   },
   instrucao: {
-    fontSize: 13,
-    color: cores.textoSuave,
-    fontFamily: 'Courier New',
-    marginTop: 4,
+    fontSize: 13, color: cores.textoSuave,
+    fontFamily: 'Courier New', marginTop: 4,
   },
 
-  // ── Link esqueci a senha ─────────────────────────
-  linkEsqueci: {
-    alignSelf: 'flex-end', // alinha à direita
-    marginTop: 8,
-  },
+  linkEsqueci: { alignSelf: 'flex-end', marginTop: 8 },
   textoEsqueci: {
-    fontSize: 12,
-    color: cores.textoLink,
-    textDecorationLine: 'underline',
-    fontFamily: 'Courier New',
+    fontSize: 12, color: cores.textoLink,
+    textDecorationLine: 'underline', fontFamily: 'Courier New',
   },
 
-  // ── Divisor "ou" ─────────────────────────────────
-  divisorLinha: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  linha: {
-    flex: 1,
-    height: 1,
-    backgroundColor: cores.bordaCard,
-  },
-  divisorTexto: {
-    fontSize: 12,
-    color: '#bca090',
-    fontFamily: 'Courier New',
-  },
+  divisorLinha: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  linha:        { flex: 1, height: 1, backgroundColor: cores.bordaCard },
+  divisorTexto: { fontSize: 12, color: '#bca090', fontFamily: 'Courier New' },
 
-  // ── Linha do cadastro ────────────────────────────
   cadastroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    flexWrap: 'wrap',
+    flexDirection: 'row', alignItems: 'center',
+    justifyContent: 'center', gap: 10, flexWrap: 'wrap',
   },
-  cadastroTexto: {
-    fontSize: 13,
-    color: cores.textoSuave,
-    fontFamily: 'Courier New',
-  },
+  cadastroTexto: { fontSize: 13, color: cores.textoSuave, fontFamily: 'Courier New' },
 
-  // ── Espaçamentos ─────────────────────────────────
   espacoPequeno: { height: 10 },
   espacoMedio:   { height: 18 },
 });

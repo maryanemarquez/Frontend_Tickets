@@ -1,7 +1,7 @@
 // ╔══════════════════════════════════════════════════════════════╗
 // ║  App.js  —  Ponto de entrada do aplicativo Frontend Tickets  ║
 // ║  Usa react-navigation para gerenciar as telas do app         ║
-// ╚══════════════════════════════════════════════════════════════╗
+// ╚══════════════════════════════════════════════════════════════╝
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -10,10 +10,14 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import TelaLogin from './src/telas/issoeumatentativa/TelaLogin';
+import TelaLogin   from './src/telas/issoeumatentativa/TelaLogin';
 import TelaTarefas from './src/telas/issoeumatentativa/TelaTarefas';
-import TelaEquipe from './src/telas/issoeumatentativa/TelaEquipe';
-import TelaConta from './src/telas/issoeumatentativa/TelaConta';
+import TelaEquipe  from './src/telas/issoeumatentativa/TelaEquipe';
+import TelaConta   from './src/telas/issoeumatentativa/TelaConta';
+
+// ── NOVO: importa o provider do contexto de autenticação ────────────────────
+import { AuthProvider } from './src/contextos/AuthContext';
+// ────────────────────────────────────────────────────────────────────────────
 
 import cores from './src/constantes/cores';
 
@@ -47,21 +51,9 @@ function NavegacaoAbas() {
         },
       }}
     >
-      <Tab.Screen
-        name="Tarefas"
-        component={TelaTarefas}
-        options={{ tabBarLabel: 'Tarefas' }}
-      />
-      <Tab.Screen
-        name="Equipe"
-        component={TelaEquipe}
-        options={{ tabBarLabel: 'Equipe' }}
-      />
-      <Tab.Screen
-        name="Conta"
-        component={TelaConta}
-        options={{ tabBarLabel: 'Conta' }}
-      />
+      <Tab.Screen name="Tarefas" component={TelaTarefas} options={{ tabBarLabel: 'Tarefas' }} />
+      <Tab.Screen name="Equipe"  component={TelaEquipe}  options={{ tabBarLabel: 'Equipe'  }} />
+      <Tab.Screen name="Conta"   component={TelaConta}   options={{ tabBarLabel: 'Conta'   }} />
     </Tab.Navigator>
   );
 }
@@ -70,18 +62,21 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Login"
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        {/* <Stack.Screen name="Login" component={TelaLogin} />
-        <Stack.Screen name="Cadastro" component={TelaCadastro} /> */}
-        <Stack.Screen name="Abas" component={NavegacaoAbas} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    // ── NOVO: AuthProvider envolve tudo para que useAuth() funcione
+    //    em qualquer tela — TelaLogin, TelaTarefas, TelaConta, etc. ──────────
+    <AuthProvider>
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="Login"
+          screenOptions={{ headerShown: false }}
+        >
+          <Stack.Screen name="Login"    component={TelaLogin}     />
+          <Stack.Screen name="Cadastro" component={TelaCadastro}  />
+          <Stack.Screen name="Abas" component={NavegacaoAbas} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </AuthProvider>
+    // ────────────────────────────────────────────────────────────────────────
   );
 }
 

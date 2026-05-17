@@ -1,11 +1,9 @@
 // componentes/ModalNovaTarefa.js
-// Modal completo de criação de tarefa.
-// Reúne todos os componentes de formulário em um único lugar.
+// Modal de criação de tarefa — carrega membros via GET /api/users.
 
-import React, { useState } from 'react';
-import { View, ScrollView, Alert, StyleSheet } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 
-// Importando todos os componentes que vamos usar dentro do modal
 import ModalBase       from '../../componentes/issoeumatentativa/ModalBase';
 import CabecalhoModal  from '../../componentes/issoeumatentativa/CabecalhoModal';
 import CampoTexto      from '../../componentes/issoeumatentativa/CampoTexto';
@@ -13,14 +11,13 @@ import CampoTextoLongo from '../../componentes/issoeumatentativa/CampoTextoLongo
 import SeletorOpcoes   from '../../componentes/issoeumatentativa/SeletorOpcoes';
 import CampoData       from '../../componentes/issoeumatentativa/CampoData';
 import BotaoPrimario   from '../../componentes/issoeumatentativa/BotaoPrimario';
+import { listarUsuarios } from '../../api/apiService';
+import cores           from '../../constantes/cores';
 
-// ─────────────────────────────────────────────
-// Listas de opções dos seletores
-// ─────────────────────────────────────────────
 const opcoesPrioridade = [
-  { texto: 'Baixa',  valor: 'baixa'  },
-  { texto: 'Média',  valor: 'media'  },
-  { texto: 'Alta',   valor: 'alta'   },
+  { texto: 'Baixa', valor: 'baixa' },
+  { texto: 'Média', valor: 'media' },
+  { texto: 'Alta',  valor: 'alta'  },
 ];
 
 const opcoesStatus = [
@@ -29,47 +26,70 @@ const opcoesStatus = [
   { texto: 'Finalizado',   valor: 'Finalizado'   },
 ];
 
-const opcoesMembros = [
-  { texto: 'Selecione um membro', valor: ''              },
-  { texto: 'João Pereira',        valor: 'João P.'       },
-  { texto: 'Ana Santos',          valor: 'Ana S.'        },
-  { texto: 'Carlos Mendes',       valor: 'Carlos M.'     },
-  { texto: 'Maria Lima',          valor: 'Maria L.'      },
-  { texto: 'Pedro Rocha',         valor: 'Pedro R.'      },
-];
-
-// ─────────────────────────────────────────────
-// Componente principal do modal
-// ─────────────────────────────────────────────
 export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 
-  // Estado de cada campo do formulário
-  const [titulo,      setTitulo]      = useState('');
-  const [descricao,   setDescricao]   = useState('');
-  const [prioridade,  setPrioridade]  = useState('media');
-  const [status,      setStatus]      = useState('Pendente');
-  const [dataLimite,  setDataLimite]  = useState(null);
-  const [responsavel, setResponsavel] = useState('');
+  const [titulo,        setTitulo]        = useState('');
+  const [descricao,     setDescricao]     = useState('');
+  const [prioridade,    setPrioridade]    = useState('media');
+  const [status,        setStatus]        = useState('Pendente');
+  const [dataLimite,    setDataLimite]    = useState(null);
+  const [responsavelId, setResponsavelId] = useState('0');
 
-  // Limpa todos os campos (chamado após criar ou fechar)
+  // ── Membros carregados da API ─────────────────────────────────────────────
+  const [opcoesMembros,    setOpcoesMembros]    = useState([{ texto: 'Carregando...', valor: '0' }]);
+  const [mapaAbreviado,    setMapaAbreviado]    = useState({});
+  const [carregandoMembros, setCarregandoMembros] = useState(false);
+
+  useEffect(() => {
+    if (!visivel) return; // só carrega quando o modal abre
+
+    async function buscarMembros() {
+      setCarregandoMembros(true);
+      try {
+        const usuarios = await listarUsuarios();
+
+        // Monta as opções do seletor
+        const opcoes = [
+          { texto: 'Selecione um membro', valor: '0' },
+          ...usuarios.map(u => ({ texto: u.nome, valor: String(u.id) })),
+        ];
+
+        // Monta o mapa ID → nome abreviado para exibição no CartaoTarefa
+        const mapa = {};
+        usuarios.forEach(u => {
+          const partes = u.nome.trim().split(' ');
+          mapa[String(u.id)] = partes.length > 1
+            ? `${partes[0]} ${partes[1][0]}.`   // ex: "João P."
+            : partes[0];
+        });
+
+        setOpcoesMembros(opcoes);
+        setMapaAbreviado(mapa);
+      } catch (erro) {
+        setOpcoesMembros([{ texto: 'Erro ao carregar', valor: '0' }]);
+      } finally {
+        setCarregandoMembros(false);
+      }
+    }
+
+    buscarMembros();
+  }, [visivel]);
+
   function limparFormulario() {
     setTitulo('');
     setDescricao('');
     setPrioridade('media');
     setStatus('Pendente');
     setDataLimite(null);
-    setResponsavel('');
+    setResponsavelId('0');
   }
 
-  // Fecha o modal e limpa o formulário
   function handleFechar() {
     limparFormulario();
     aoFechar();
   }
 
-  // Valida e envia a nova tarefa
   function handleCriarTarefa() {
-    // Validação simples: título e data são obrigatórios
     if (!titulo.trim()) {
       Alert.alert('Campo obrigatório', 'Por favor, preencha o título da tarefa.');
       return;
@@ -79,38 +99,30 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
       return;
     }
 
-    // Monta o objeto da nova tarefa com todos os dados
-    const novaTarefa = {
-      id:          String(Date.now()), // ID temporário baseado no horário
-      titulo:      titulo.trim(),
-      descricao:   descricao.trim(),
+    const idNumerico   = parseInt(responsavelId, 10) || 0;
+    const nomeExibicao = mapaAbreviado[responsavelId] ?? 'Não atribuído';
+
+    // Passa os dados brutos para TelaTarefas, que fará o POST na API
+    aoCriarTarefa({
+      titulo:        titulo.trim(),
+      descricao:     descricao.trim(),
       prioridade,
       status,
-      dataLimite:  dataLimite.toLocaleDateString('pt-BR'),
-      responsavel: responsavel || 'Não atribuído',
-    };
+      dataLimite:    dataLimite.toLocaleDateString('pt-BR'), // "dd/MM/yyyy"
+      responsavelId: idNumerico,    // int → backend
+      responsavel:   nomeExibicao,  // string → exibição local (CartaoTarefa)
+    });
 
-    // Passa a tarefa criada para a tela pai (TelaTarefas)
-    aoCriarTarefa(novaTarefa);
-
-    // Limpa o formulário e fecha o modal
     limparFormulario();
     aoFechar();
   }
 
   return (
     <ModalBase visivel={visivel} aoFechar={handleFechar}>
-
-      {/* ScrollView permite rolar o conteúdo se a tela for pequena */}
       <ScrollView showsVerticalScrollIndicator={false}>
 
-        {/* ── Cabeçalho: título + botão fechar ── */}
-        <CabecalhoModal
-          titulo="📋 Nova Tarefa"
-          aoFechar={handleFechar}
-        />
+        <CabecalhoModal titulo="📋 Nova Tarefa" aoFechar={handleFechar} />
 
-        {/* ── Campo: Título (obrigatório) ── */}
         <CampoTexto
           rotulo="Título *"
           placeholder="Ex: Revisar relatório mensal"
@@ -120,7 +132,6 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 
         <View style={estilos.espaco} />
 
-        {/* ── Campo: Descrição ── */}
         <CampoTextoLongo
           rotulo="Descrição"
           placeholder="Adicione detalhes sobre a tarefa..."
@@ -130,10 +141,7 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 
         <View style={estilos.espaco} />
 
-        {/* ── Linha com dois seletores lado a lado ── */}
         <View style={estilos.linhaDupla}>
-
-          {/* Seletor de Prioridade */}
           <View style={estilos.metade}>
             <SeletorOpcoes
               rotulo="Prioridade"
@@ -142,8 +150,6 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
               aoMudar={setPrioridade}
             />
           </View>
-
-          {/* Seletor de Status */}
           <View style={estilos.metade}>
             <SeletorOpcoes
               rotulo="Status"
@@ -152,12 +158,10 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
               aoMudar={setStatus}
             />
           </View>
-
         </View>
 
         <View style={estilos.espaco} />
 
-        {/* ── Campo: Data Limite (obrigatório) ── */}
         <CampoData
           rotulo="Data Limite *"
           valor={dataLimite}
@@ -166,17 +170,19 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 
         <View style={estilos.espaco} />
 
-        {/* ── Seletor: Atribuir a (membro da equipe) ── */}
-        <SeletorOpcoes
-          rotulo="Atribuir a"
-          opcoes={opcoesMembros}
-          valorSelecionado={responsavel}
-          aoMudar={setResponsavel}
-        />
+        {carregandoMembros ? (
+          <ActivityIndicator size="small" color={cores.primaria} style={{ marginVertical: 8 }} />
+        ) : (
+          <SeletorOpcoes
+            rotulo="Atribuir a"
+            opcoes={opcoesMembros}
+            valorSelecionado={responsavelId}
+            aoMudar={setResponsavelId}
+          />
+        )}
 
         <View style={estilos.espacoGrande} />
 
-        {/* ── Botão: Criar Tarefa ── */}
         <BotaoPrimario
           texto="📋  Criar Tarefa"
           aoClicar={handleCriarTarefa}
@@ -188,17 +194,8 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 }
 
 const estilos = StyleSheet.create({
-  espaco: {
-    height: 14, // espaçamento entre os campos
-  },
-  espacoGrande: {
-    height: 24,
-  },
-  linhaDupla: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  metade: {
-    flex: 1, // cada seletor ocupa metade da largura
-  },
+  espaco:       { height: 14 },
+  espacoGrande: { height: 24 },
+  linhaDupla:   { flexDirection: 'row', gap: 10 },
+  metade:       { flex: 1 },
 });
