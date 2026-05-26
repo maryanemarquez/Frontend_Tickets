@@ -1,5 +1,5 @@
-// componentes/BotaoPrimario.js
-// Botão laranja padrão usado em todas as telas do app
+// componentes/base/BotaoPrimario.js
+// Botão laranja padrão — ação principal de qualquer tela ou modal.
 
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
@@ -26,7 +26,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
   },
   desativado: {
-    backgroundColor: cores.inputBorda, // cor mais apagada quando desativado
+    backgroundColor: cores.inputBorda,
   },
   texto: {
     color: cores.branco,

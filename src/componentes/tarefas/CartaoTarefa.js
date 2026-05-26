@@ -1,11 +1,11 @@
-// componentes/CartaoTarefa.js
-// Card completo de uma tarefa — usa SeletorProioridade e SeletorStatus internamente
+// componentes/tarefas/CartaoTarefa.js
+// Card completo de uma tarefa: título, prioridade, descrição, status, responsável e data.
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import cores from '../../constantes/cores';
-import SeloPrioridade from '../../componentes/issoeumatentativa/SeletorPrioridade';
-import SeloStatus from '../../componentes/issoeumatentativa/SeletorStatus';
+import SeletorPrioridade from '../seletores/SeletorPrioridade';
+import SeletorStatus from '../seletores/SeletorStatus';
 
 export default function CartaoTarefa({ tarefa, aoClicar }) {
   return (
@@ -16,7 +16,7 @@ export default function CartaoTarefa({ tarefa, aoClicar }) {
         <Text style={estilos.titulo} numberOfLines={2}>
           {tarefa.titulo}
         </Text>
-        <SeloPrioridade nivel={tarefa.prioridade} />
+        <SeletorPrioridade nivel={tarefa.prioridade} />
       </View>
 
       {/* Descrição curta */}
@@ -26,7 +26,7 @@ export default function CartaoTarefa({ tarefa, aoClicar }) {
 
       {/* Rodapé: status + responsável + data */}
       <View style={estilos.rodape}>
-        <SeloStatus status={tarefa.status} />
+        <SeletorStatus status={tarefa.status} />
 
         <View style={estilos.infoLado}>
           <Text style={estilos.meta}>👤 {tarefa.responsavel}</Text>
@@ -54,8 +54,8 @@ const estilos = StyleSheet.create({
     marginBottom: 6,
   },
   titulo: {
-    flex: 1,                     // ocupa o espaço disponível
-    paddingRight: 8,             // espaço antes do seletor
+    flex: 1,
+    paddingRight: 8,
     fontSize: 13,
     fontWeight: 'bold',
     color: cores.textoPrincipal,

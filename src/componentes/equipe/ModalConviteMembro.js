@@ -1,15 +1,15 @@
-// componentes/ModalConviteMembro.js
+// componentes/equipe/ModalConviteMembro.js
 // Modal para adicionar um novo membro — chama POST /api/users via TelaEquipe.
 
 import React, { useState } from 'react';
 import { View, Alert, StyleSheet } from 'react-native';
 
-import ModalBase      from '../../componentes/issoeumatentativa/ModalBase';
-import CabecalhoModal from '../../componentes/issoeumatentativa/CabecalhoModal';
-import CampoTexto     from '../../componentes/issoeumatentativa/CampoTexto';
-import CampoSenha     from '../../componentes/issoeumatentativa/CampoSenha';
-import SeletorOpcoes  from '../../componentes/issoeumatentativa/SeletorOpcoes';
-import BotaoPrimario  from '../../componentes/issoeumatentativa/BotaoPrimario';
+import ModalBase      from '../layout/ModalBase';
+import CabecalhoModal from '../layout/CabecalhoModal';
+import CampoTexto     from '../campos/CampoTexto';
+import CampoSenha     from '../campos/CampoSenha';
+import SeletorOpcoes  from '../seletores/SeletorOpcoes';
+import BotaoPrimario  from '../base/BotaoPrimario';
 
 const opcoesFuncao = [
   { texto: 'Membro', valor: 'user'  },
@@ -18,9 +18,9 @@ const opcoesFuncao = [
 
 export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
 
-  const [nome,  setNome]  = useState('');
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
+  const [nome,   setNome]   = useState('');
+  const [email,  setEmail]  = useState('');
+  const [senha,  setSenha]  = useState('');
   const [funcao, setFuncao] = useState('user');
 
   function handleFechar() {
@@ -46,7 +46,6 @@ export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
       return;
     }
 
-    // Passa para TelaEquipe, que faz o POST na API
     await aoConvidar({
       nome:  nome.trim(),
       email: email.trim(),

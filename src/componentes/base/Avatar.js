@@ -1,15 +1,15 @@
-// componentes/Avatar.js
-// Círculo com as iniciais do nome do membro
-// Ex: "João Pereira" → exibe "JP" dentro do círculo
+// componentes/base/Avatar.js
+// Círculo com as iniciais do nome do membro.
+// Ex: "João Pereira" → exibe "JP" dentro do círculo.
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import cores from '../../constantes/cores';
 
-// Função que extrai as iniciais do nome completo
 function pegarIniciais(nomeCompleto) {
   const partes = nomeCompleto.trim().split(' ');
-  const primeira = partes[0]?.[0] || '';               // primeira letra do primeiro nome
-  const ultima   = partes[partes.length - 1]?.[0] || ''; // primeira letra do último nome
+  const primeira = partes[0]?.[0] || '';
+  const ultima   = partes[partes.length - 1]?.[0] || '';
   return (primeira + ultima).toUpperCase();
 }
 
@@ -17,7 +17,7 @@ export default function Avatar({ nome, tamanho = 44 }) {
   return (
     <View style={[
       estilos.circulo,
-      { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }
+      { width: tamanho, height: tamanho, borderRadius: tamanho / 2 },
     ]}>
       <Text style={estilos.iniciais}>
         {pegarIniciais(nome)}
@@ -28,12 +28,12 @@ export default function Avatar({ nome, tamanho = 44 }) {
 
 const estilos = StyleSheet.create({
   circulo: {
-    backgroundColor: '#e8956a', // laranja suave padrão do app
+    backgroundColor: cores.avatarFundo,
     alignItems: 'center',
     justifyContent: 'center',
   },
   iniciais: {
-    color: '#fff',
+    color: cores.branco,
     fontWeight: 'bold',
     fontSize: 14,
     fontFamily: 'Courier New',

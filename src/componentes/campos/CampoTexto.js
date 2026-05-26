@@ -1,11 +1,11 @@
-// componentes/CampoTextoLongo.js
-// Campo de texto para conteúdos maiores (ex: Descrição da tarefa)
+// componentes/campos/CampoTexto.js
+// Campo de texto simples com rótulo opcional acima.
 
 import React from 'react';
 import { View, Text, TextInput, StyleSheet } from 'react-native';
 import cores from '../../constantes/cores';
 
-export default function CampoTextoLongo({ rotulo, placeholder, valor, aoMudar }) {
+export default function CampoTexto({ rotulo, placeholder, valor, aoMudar }) {
   return (
     <View style={estilos.grupo}>
 
@@ -14,13 +14,11 @@ export default function CampoTextoLongo({ rotulo, placeholder, valor, aoMudar })
       <TextInput
         style={estilos.input}
         placeholder={placeholder}
-        placeholderTextColor="#bca090"
+        placeholderTextColor={cores.placeholder}
         value={valor}
         onChangeText={aoMudar}
-        multiline={true}          // permite quebrar linha
-        numberOfLines={4}         // altura inicial
-        textAlignVertical="top"   // cursor começa no topo
       />
+
     </View>
   );
 }
@@ -45,6 +43,5 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     color: cores.textoPrincipal,
     fontFamily: 'Courier New',
-    minHeight: 100, // altura mínima para o campo de descrição
   },
 });

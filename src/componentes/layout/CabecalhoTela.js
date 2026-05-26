@@ -1,26 +1,24 @@
-// componentes/CabecalhoTela.js
-// Parte laranja do topo: saudação + 4 cards de estatísticas
+// componentes/layout/CabecalhoTela.js
+// Faixa laranja do topo da TelaTarefas: saudação + 4 cards de estatísticas.
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import cores from '../../constantes/cores';
-import CartaoEstatistica from '../../componentes/issoeumatentativa/CartaoEstatistica';
+import CartaoEstatistica from '../tarefas/CartaoEstatistica';
 
 export default function CabecalhoTela({ nomeUsuario, estatisticas }) {
   return (
     <View style={estilos.cabecalho}>
 
-      {/* Saudação ao usuário */}
       <Text style={estilos.ola}>Olá,</Text>
       <Text style={estilos.nome}>{nomeUsuario} 👋</Text>
 
-      {/* Linha com os 4 cards de estatística */}
       <View style={estilos.linha}>
         <CartaoEstatistica
           rotulo="Total"
           quantidade={estatisticas.total}
           icone="📋"
-          destaque={true}   // esse fica mais claro
+          destaque={true}
         />
         <CartaoEstatistica
           rotulo="Pendentes"

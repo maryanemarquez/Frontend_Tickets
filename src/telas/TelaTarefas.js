@@ -8,13 +8,13 @@ import {
   ActivityIndicator, Alert,
 } from 'react-native';
 
-import cores           from '../../constantes/cores';
-import CabecalhoTela   from '../../componentes/issoeumatentativa/CabecalhoTela';
-import CampoBusca      from '../../componentes/issoeumatentativa/CampoBusca';
-import CartaoTarefa    from '../../componentes/issoeumatentativa/CartaoTarefa';
-import ModalNovaTarefa from '../../componentes/issoeumatentativa/ModalNovaTarefa';
-import { useAuth }     from '../../contextos/AuthContext';
-import { listarTickets, criarTicket } from '../../api/apiService';
+import cores           from '../constantes/cores';
+import CabecalhoTela   from '../componentes/layout/CabecalhoTela';
+import CampoBusca      from '../componentes/campos/CampoBusca';
+import CartaoTarefa    from '../componentes/tarefas/CartaoTarefa';
+import ModalNovaTarefa from '../componentes/tarefas/ModalNovaTarefa';
+import { useAuth }     from '../contextos/AuthContext';
+import { listarTickets, criarTicket } from '../api/apiService';
 
 function calcularEstatisticas(tarefas) {
   return {
@@ -27,19 +27,17 @@ function calcularEstatisticas(tarefas) {
 
 export default function TelaTarefas() {
 
-  const { usuario }  = useAuth();
+  const { usuario } = useAuth();
 
   const [tarefas,     setTarefas]     = useState([]);
   const [textoBusca,  setTextoBusca]  = useState('');
   const [modalAberto, setModalAberto] = useState(false);
   const [carregando,  setCarregando]  = useState(true);
 
-  // ── Carrega tickets da API ao montar a tela ───────────────────────────────
   const carregarTarefas = useCallback(async () => {
     setCarregando(true);
     try {
       const dados = await listarTickets();
-      // Normaliza o campo "id" para string (FlatList precisa de string no keyExtractor)
       setTarefas(dados.map(t => ({ ...t, id: String(t.id) })));
     } catch (erro) {
       Alert.alert('Erro', 'Não foi possível carregar as tarefas.');
@@ -52,7 +50,6 @@ export default function TelaTarefas() {
     carregarTarefas();
   }, [carregarTarefas]);
 
-  // ── Cria nova tarefa via API e atualiza a lista ───────────────────────────
   async function adicionarTarefa(dadosFormulario) {
     try {
       const criada = await criarTicket({
@@ -60,11 +57,10 @@ export default function TelaTarefas() {
         descricao:     dadosFormulario.descricao,
         prioridade:    dadosFormulario.prioridade,
         status:        dadosFormulario.status,
-        responsavelId: dadosFormulario.responsavelId,  // int
-        dataLimite:    dadosFormulario.dataLimite,      // "dd/MM/yyyy"
+        responsavelId: dadosFormulario.responsavelId,
+        dataLimite:    dadosFormulario.dataLimite,
       });
 
-      // Adiciona o ticket retornado pela API no topo da lista
       setTarefas(anteriores => [
         { ...criada, id: String(criada.id) },
         ...anteriores,

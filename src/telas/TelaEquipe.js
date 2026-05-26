@@ -8,10 +8,10 @@ import {
   ActivityIndicator, Alert,
 } from 'react-native';
 
-import cores              from '../../constantes/cores';
-import ItemMembro         from '../../componentes/issoeumatentativa/ItemMembro';
-import ModalConviteMembro from '../../componentes/issoeumatentativa/ModalConviteMembro';
-import { listarUsuarios, criarUsuario, deletarUsuario } from '../../api/apiService';
+import cores              from '../constantes/cores';
+import ItemMembro         from '../componentes/equipe/ItemMembro';
+import ModalConviteMembro from '../componentes/equipe/ModalConviteMembro';
+import { listarUsuarios, criarUsuario, deletarUsuario } from '../api/apiService';
 
 export default function TelaEquipe() {
 
@@ -19,7 +19,6 @@ export default function TelaEquipe() {
   const [modalAberto, setModalAberto] = useState(false);
   const [carregando,  setCarregando]  = useState(true);
 
-  // ── Carrega usuários da API ao montar ─────────────────────────────────────
   const carregarMembros = useCallback(async () => {
     setCarregando(true);
     try {
@@ -36,7 +35,6 @@ export default function TelaEquipe() {
     carregarMembros();
   }, [carregarMembros]);
 
-  // ── Remove membro via DELETE /api/users/{id} ──────────────────────────────
   async function removerMembro(idMembro) {
     Alert.alert(
       'Remover membro',
@@ -59,9 +57,7 @@ export default function TelaEquipe() {
     );
   }
 
-  // ── Cria novo usuário via POST /api/users ─────────────────────────────────
   async function adicionarMembro(dadosConvite) {
-    // dadosConvite: { nome, email, senha, funcao }
     try {
       const permissoes = dadosConvite.funcao === 'admin' ? ['admin'] : ['user'];
       const criado = await criarUsuario({
@@ -93,7 +89,6 @@ export default function TelaEquipe() {
         </TouchableOpacity>
       </View>
 
-      {/* ── Lista de membros ou loading ── */}
       {carregando ? (
         <ActivityIndicator size="large" color={cores.primaria} style={{ marginTop: 40 }} />
       ) : (
@@ -117,7 +112,6 @@ export default function TelaEquipe() {
         />
       )}
 
-      {/* ── Modal de Convidar Membro ── */}
       <ModalConviteMembro
         visivel={modalAberto}
         aoFechar={() => setModalAberto(false)}

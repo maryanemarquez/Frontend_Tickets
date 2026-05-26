@@ -1,5 +1,5 @@
-// componentes/CabecalhoModal.js
-// Linha do topo dos modais: título à esquerda + botão ✕ à direita
+// componentes/layout/CabecalhoModal.js
+// Linha do topo dos modais: título à esquerda + botão ✕ à direita.
 
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -31,7 +31,7 @@ const estilos = StyleSheet.create({
     fontFamily: 'Courier New',
   },
   botaoFechar: {
-    padding: 4, // área de toque maior
+    padding: 4,
   },
   xFechar: {
     fontSize: 18,

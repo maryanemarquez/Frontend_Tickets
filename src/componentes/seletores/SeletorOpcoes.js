@@ -1,5 +1,5 @@
-// componentes/SeletorOpcoes.js
-// Dropdown de seleção (Prioridade, Status, Membro)
+// componentes/seletores/SeletorOpcoes.js
+// Dropdown de seleção genérico (Prioridade, Status, Membro, Função).
 // Instale antes: npx expo install @react-native-picker/picker
 
 import React from 'react';
@@ -13,14 +13,12 @@ export default function SeletorOpcoes({ rotulo, opcoes, valorSelecionado, aoMuda
 
       {rotulo ? <Text style={estilos.rotulo}>{rotulo}</Text> : null}
 
-      {/* Caixa que envolve o Picker para aplicar o estilo */}
       <View style={estilos.caixaSeletor}>
         <Picker
           selectedValue={valorSelecionado}
           onValueChange={aoMudar}
           style={estilos.picker}
         >
-          {/* Percorre a lista de opções e cria cada item */}
           {opcoes.map((op) => (
             <Picker.Item
               key={op.valor}
@@ -51,7 +49,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: cores.inputBorda,
     borderRadius: 12,
-    overflow: 'hidden', // garante que o Picker respeite o border-radius
+    overflow: 'hidden',
   },
   picker: {
     color: cores.textoPrincipal,

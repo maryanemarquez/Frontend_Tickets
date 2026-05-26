@@ -1,20 +1,14 @@
-// componentes/SeloPrioridade.js
-// Badge colorido: ALTA (laranja), MÉDIA (amarelo), BAIXA (verde)
+// componentes/seletores/SeletorPrioridade.js
+// Badge colorido de prioridade: ALTA (laranja), MÉDIA (amarelo), BAIXA (verde).
+// As cores de cada nível vêm de constantes/cores.js (cores.prioridade).
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import cores from '../../constantes/cores';
 
-// Cada nível tem sua própria cor de fundo e de texto
-const cores = {
-  alta:  { fundo: '#e8956a', texto: '#5a1a00' },
-  media: { fundo: '#f5c46a', texto: '#5a3a00' },
-  baixa: { fundo: '#a8c8a0', texto: '#1a4010' },
-};
-
-export default function SeloPrioridade({ nivel }) {
-  // Garante que funciona mesmo se vier como "Alta" ou "ALTA"
+export default function SeletorPrioridade({ nivel }) {
   const chave = nivel?.toLowerCase() || 'media';
-  const cor = cores[chave] || cores.media;
+  const cor = cores.prioridade[chave] || cores.prioridade.media;
 
   return (
     <View style={[estilos.selo, { backgroundColor: cor.fundo }]}>

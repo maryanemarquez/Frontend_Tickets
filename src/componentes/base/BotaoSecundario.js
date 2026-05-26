@@ -1,10 +1,8 @@
-// componentes/BotaoSecundario.js
-// Botão com fundo claro e borda laranja — usado para ações secundárias.
-// Ex: "Cadastre-se" na tela de Login.
+// componentes/base/BotaoSecundario.js
+// Botão com fundo claro e borda laranja — ação secundária.
 //
-// Diferença para o BotaoPrimario:
-//   BotaoPrimario  → fundo laranja sólido   = ação principal
-//   BotaoSecundario → fundo peach + borda   = ação secundária
+// BotaoPrimario  → fundo laranja sólido  = ação principal
+// BotaoSecundario → fundo peach + borda  = ação secundária
 
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
@@ -24,16 +22,16 @@ export default function BotaoSecundario({ texto, aoClicar }) {
 
 const estilos = StyleSheet.create({
   botao: {
-    backgroundColor: cores.botaoSecFundo, // fundo peach suave
+    backgroundColor: cores.botaoSecFundo,
     borderWidth: 2,
-    borderColor: cores.botaoSecBorda,     // borda laranja em destaque
+    borderColor: cores.botaoSecBorda,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 20,
     alignItems: 'center',
   },
   texto: {
-    color: cores.botaoSecTexto,           // texto laranja escuro
+    color: cores.botaoSecTexto,
     fontWeight: 'bold',
     fontSize: 13,
     fontFamily: 'Courier New',

@@ -1,11 +1,11 @@
-// componentes/SecaoFormulario.js
+// componentes/layout/SecaoFormulario.js
 // Card branco com ícone + título de seção no topo,
 // seguido de qualquer conteúdo passado como filho (children).
 //
-// Usado 3 vezes na tela de Conta:
-//   → Seção "Nome de usuário"
-//   → Seção "E-mail da conta"
-//   → Seção "Alterar senha"
+// Usado na TelaConta:
+//   → "Nome de usuário"
+//   → "E-mail da conta"
+//   → "Alterar senha"
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -15,14 +15,11 @@ export default function SecaoFormulario({ icone, titulo, children }) {
   return (
     <View style={estilos.card}>
 
-      {/* Cabeçalho da seção: ícone + título */}
       <View style={estilos.cabecalho}>
-        {/* Ícone passado como texto/emoji ou componente SVG */}
         <Text style={estilos.icone}>{icone}</Text>
         <Text style={estilos.titulo}>{titulo}</Text>
       </View>
 
-      {/* Conteúdo da seção — campos passados entre as tags */}
       <View style={estilos.conteudo}>
         {children}
       </View>
@@ -55,6 +52,6 @@ const estilos = StyleSheet.create({
     fontFamily: 'Courier New',
   },
   conteudo: {
-    gap: 10,               // espaço entre os campos dentro da seção
+    gap: 10,
   },
 });

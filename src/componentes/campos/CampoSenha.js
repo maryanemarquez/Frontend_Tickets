@@ -1,38 +1,29 @@
-// componentes/CampoSenha.js
-// Campo de senha com botão de olho para mostrar/esconder o texto
-// Usado na tela de Conta (Senha atual e Nova senha) e na tela de Login
+// componentes/campos/CampoSenha.js
+// Campo de senha com botão de olho para mostrar/esconder o texto.
+// Usado na TelaLogin e na TelaConta.
 
 import React, { useState } from 'react';
-import {
-  View, Text, TextInput,
-  TouchableOpacity, StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import cores from '../../constantes/cores';
 
 export default function CampoSenha({ rotulo, placeholder, valor, aoMudar }) {
-
-  // Controla se a senha está visível ou oculta
   const [senhaVisivel, setSenhaVisivel] = useState(false);
 
   return (
     <View style={estilos.grupo}>
 
-      {/* Rótulo acima do campo — só aparece se for passado */}
       {rotulo ? <Text style={estilos.rotulo}>{rotulo}</Text> : null}
 
-      {/* Linha com o campo de texto + botão do olho */}
       <View style={estilos.linha}>
-
         <TextInput
           style={estilos.input}
           placeholder={placeholder}
-          placeholderTextColor="#bca090"
+          placeholderTextColor={cores.placeholder}
           value={valor}
           onChangeText={aoMudar}
-          secureTextEntry={!senhaVisivel} // true = oculta, false = mostra
+          secureTextEntry={!senhaVisivel}
         />
 
-        {/* Botão de olho: alterna entre ver e ocultar a senha */}
         <TouchableOpacity
           style={estilos.btnOlho}
           onPress={() => setSenhaVisivel(!senhaVisivel)}
@@ -41,8 +32,8 @@ export default function CampoSenha({ rotulo, placeholder, valor, aoMudar }) {
             {senhaVisivel ? '🙈' : '👁️'}
           </Text>
         </TouchableOpacity>
-
       </View>
+
     </View>
   );
 }
@@ -67,7 +58,7 @@ const estilos = StyleSheet.create({
     borderRadius: 12,
   },
   input: {
-    flex: 1,              // ocupa todo o espaço menos o botão do olho
+    flex: 1,
     padding: 14,
     fontSize: 14,
     color: cores.textoPrincipal,

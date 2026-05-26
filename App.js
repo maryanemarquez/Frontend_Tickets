@@ -1,7 +1,6 @@
-// ╔══════════════════════════════════════════════════════════════╗
-// ║  App.js  —  Ponto de entrada do aplicativo Frontend Tickets  ║
-// ║  Usa react-navigation para gerenciar as telas do app         ║
-// ╚══════════════════════════════════════════════════════════════╝
+// App.js
+// Ponto de entrada do aplicativo.
+// Configura a navegação (Stack + Bottom Tabs) e o contexto de autenticação.
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -10,17 +9,15 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import TelaLogin   from './src/telas/issoeumatentativa/TelaLogin';
-import TelaTarefas from './src/telas/issoeumatentativa/TelaTarefas';
-import TelaEquipe  from './src/telas/issoeumatentativa/TelaEquipe';
-import TelaConta   from './src/telas/issoeumatentativa/TelaConta';
+import TelaLogin   from './src/telas/TelaLogin';
+import TelaTarefas from './src/telas/TelaTarefas';
+import TelaEquipe  from './src/telas/TelaEquipe';
+import TelaConta   from './src/telas/TelaConta';
 
-// ── NOVO: importa o provider do contexto de autenticação ────────────────────
 import { AuthProvider } from './src/contextos/AuthContext';
-// ────────────────────────────────────────────────────────────────────────────
-
 import cores from './src/constantes/cores';
 
+// Tela de cadastro — placeholder até ser implementada
 function TelaCadastro() {
   return (
     <View style={estilos.centralizado}>
@@ -37,11 +34,11 @@ function NavegacaoAbas() {
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.primaria,
-        tabBarInactiveTintColor: '#888888',
+        tabBarActiveTintColor:   cores.primaria,
+        tabBarInactiveTintColor: cores.textoSuave,
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
-          borderTopColor: '#E5E5E5',
+          backgroundColor: cores.branco,
+          borderTopColor:  cores.bordaCard,
           borderTopWidth: 1,
           height: 60,
           paddingBottom: 8,
@@ -62,21 +59,18 @@ const Stack = createNativeStackNavigator();
 
 export default function App() {
   return (
-    // ── NOVO: AuthProvider envolve tudo para que useAuth() funcione
-    //    em qualquer tela — TelaLogin, TelaTarefas, TelaConta, etc. ──────────
     <AuthProvider>
       <NavigationContainer>
         <Stack.Navigator
           initialRouteName="Login"
           screenOptions={{ headerShown: false }}
         >
-          <Stack.Screen name="Login"    component={TelaLogin}     />
-          <Stack.Screen name="Cadastro" component={TelaCadastro}  />
-          <Stack.Screen name="Abas" component={NavegacaoAbas} />
+          <Stack.Screen name="Login"    component={TelaLogin}    />
+          <Stack.Screen name="Cadastro" component={TelaCadastro} />
+          <Stack.Screen name="Abas"     component={NavegacaoAbas} />
         </Stack.Navigator>
       </NavigationContainer>
     </AuthProvider>
-    // ────────────────────────────────────────────────────────────────────────
   );
 }
 

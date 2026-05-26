@@ -1,19 +1,15 @@
-// componentes/SeloStatus.js
-// Badge arredondado: Em Progresso (roxo), Pendente (laranja), Finalizado (verde)
+// componentes/seletores/SeletorStatus.js
+// Badge arredondado de status: Em Progresso (roxo), Pendente (laranja), Finalizado (verde).
+// As cores de cada status vêm de constantes/cores.js (cores.status).
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import cores from '../../constantes/cores';
 
-const cores = {
-  em_progresso: { fundo: '#e8e0f8', texto: '#4a2890', icone: '🕐' },
-  pendente:     { fundo: '#fde8c8', texto: '#7a4010', icone: '⚠️' },
-  finalizado:   { fundo: '#c8e8c0', texto: '#1a4810', icone: '✅' },
-};
-
-export default function SeloStatus({ status }) {
+export default function SeletorStatus({ status }) {
   // Transforma "Em Progresso" → "em_progresso"
   const chave = status?.toLowerCase().replace(' ', '_') || 'pendente';
-  const cor = cores[chave] || cores.pendente;
+  const cor = cores.status[chave] || cores.status.pendente;
 
   return (
     <View style={[estilos.selo, { backgroundColor: cor.fundo }]}>

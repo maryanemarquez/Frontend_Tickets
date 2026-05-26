@@ -9,13 +9,13 @@ import {
 } from 'react-native';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 
-import cores           from '../../constantes/cores';
-import SecaoFormulario from '../../componentes/issoeumatentativa/SecaoFormulario';
-import CampoTexto      from '../../componentes/issoeumatentativa/CampoTexto';
-import CampoSenha      from '../../componentes/issoeumatentativa/CampoSenha';
-import BotaoPrimario   from '../../componentes/issoeumatentativa/BotaoPrimario';
-import { useAuth }     from '../../contextos/AuthContext';
-import { atualizarUsuario } from '../../api/apiService';
+import cores           from '../constantes/cores';
+import SecaoFormulario from '../componentes/layout/SecaoFormulario';
+import CampoTexto      from '../componentes/campos/CampoTexto';
+import CampoSenha      from '../componentes/campos/CampoSenha';
+import BotaoPrimario   from '../componentes/base/BotaoPrimario';
+import { useAuth }     from '../contextos/AuthContext';
+import { atualizarUsuario } from '../api/apiService';
 
 export default function TelaConta() {
 
@@ -46,19 +46,14 @@ export default function TelaConta() {
       return;
     }
 
-    // Monta o payload — só envia senha se o usuário quiser alterá-la
     const payload = {
       nome:  nomeUsuario.trim(),
       email: email.trim(),
-      // O backend espera o campo "senha" para atualização;
-      // envie a nova senha se preenchida, caso contrário, envie a atual
-      // para que o backend não quebre a validação.
       senha: novaSenha || senhaAtual || '',
     };
 
     setSalvando(true);
     try {
-      // PUT /api/users/{id}
       await atualizarUsuario(usuario.id, payload);
       Alert.alert('✅ Salvo!', 'Suas alterações foram salvas com sucesso.');
       setSenhaAtual('');
@@ -99,13 +94,11 @@ export default function TelaConta() {
         keyboardShouldPersistTaps="handled"
       >
 
-        {/* ── Título da tela ── */}
         <View style={estilos.topo}>
           <Text style={estilos.titulo}>Conta</Text>
           <Text style={estilos.subtitulo}>Gerencie seu e-mail e senha</Text>
         </View>
 
-        {/* ── Seção 1: Nome de usuário ── */}
         <SecaoFormulario icone="👤" titulo="Nome de usuário">
           <CampoTexto
             placeholder="Seu nome de usuário"
@@ -114,7 +107,6 @@ export default function TelaConta() {
           />
         </SecaoFormulario>
 
-        {/* ── Seção 2: E-mail da conta ── */}
         <SecaoFormulario icone="✉️" titulo="E-mail da conta">
           <CampoTexto
             placeholder="seu@email.com"
@@ -123,7 +115,6 @@ export default function TelaConta() {
           />
         </SecaoFormulario>
 
-        {/* ── Seção 3: Alterar senha ── */}
         <SecaoFormulario icone="🔒" titulo="Alterar senha">
           <CampoSenha
             placeholder="Senha atual"
@@ -137,7 +128,6 @@ export default function TelaConta() {
           />
         </SecaoFormulario>
 
-        {/* ── Botão: Salvar Alterações ── */}
         {salvando ? (
           <ActivityIndicator size="large" color={cores.primaria} style={{ marginVertical: 16 }} />
         ) : (
@@ -147,7 +137,6 @@ export default function TelaConta() {
           />
         )}
 
-        {/* ── Botão Sair ── */}
         <TouchableOpacity style={estilos.botaoSair} onPress={handleSair}>
           <Text style={estilos.textoBotaoSair}>↩  Sair da conta</Text>
         </TouchableOpacity>
@@ -158,9 +147,9 @@ export default function TelaConta() {
 }
 
 const estilos = StyleSheet.create({
-  tela:      { flex: 1, backgroundColor: cores.fundoPeach },
-  scroll:    { padding: 20, paddingTop: 28, gap: 14 },
-  topo:      { marginBottom: 6 },
+  tela:   { flex: 1, backgroundColor: cores.fundoPeach },
+  scroll: { padding: 20, paddingTop: 28, gap: 14 },
+  topo:   { marginBottom: 6 },
   titulo: {
     fontSize: 22, fontWeight: 'bold',
     color: cores.textoPrincipal, fontFamily: 'Courier New',

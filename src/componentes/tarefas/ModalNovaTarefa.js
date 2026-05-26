@@ -1,16 +1,16 @@
-// componentes/ModalNovaTarefa.js
+// componentes/tarefas/ModalNovaTarefa.js
 // Modal de criação de tarefa — carrega membros via GET /api/users.
 
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, Alert, StyleSheet, ActivityIndicator } from 'react-native';
 
-import ModalBase       from '../../componentes/issoeumatentativa/ModalBase';
-import CabecalhoModal  from '../../componentes/issoeumatentativa/CabecalhoModal';
-import CampoTexto      from '../../componentes/issoeumatentativa/CampoTexto';
-import CampoTextoLongo from '../../componentes/issoeumatentativa/CampoTextoLongo';
-import SeletorOpcoes   from '../../componentes/issoeumatentativa/SeletorOpcoes';
-import CampoData       from '../../componentes/issoeumatentativa/CampoData';
-import BotaoPrimario   from '../../componentes/issoeumatentativa/BotaoPrimario';
+import ModalBase       from '../layout/ModalBase';
+import CabecalhoModal  from '../layout/CabecalhoModal';
+import CampoTexto      from '../campos/CampoTexto';
+import CampoTextoLongo from '../campos/CampoTextoLongo';
+import SeletorOpcoes   from '../seletores/SeletorOpcoes';
+import CampoData       from '../campos/CampoData';
+import BotaoPrimario   from '../base/BotaoPrimario';
 import { listarUsuarios } from '../../api/apiService';
 import cores           from '../../constantes/cores';
 
@@ -35,31 +35,28 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
   const [dataLimite,    setDataLimite]    = useState(null);
   const [responsavelId, setResponsavelId] = useState('0');
 
-  // ── Membros carregados da API ─────────────────────────────────────────────
-  const [opcoesMembros,    setOpcoesMembros]    = useState([{ texto: 'Carregando...', valor: '0' }]);
-  const [mapaAbreviado,    setMapaAbreviado]    = useState({});
+  const [opcoesMembros,     setOpcoesMembros]     = useState([{ texto: 'Carregando...', valor: '0' }]);
+  const [mapaAbreviado,     setMapaAbreviado]     = useState({});
   const [carregandoMembros, setCarregandoMembros] = useState(false);
 
   useEffect(() => {
-    if (!visivel) return; // só carrega quando o modal abre
+    if (!visivel) return;
 
     async function buscarMembros() {
       setCarregandoMembros(true);
       try {
         const usuarios = await listarUsuarios();
 
-        // Monta as opções do seletor
         const opcoes = [
           { texto: 'Selecione um membro', valor: '0' },
           ...usuarios.map(u => ({ texto: u.nome, valor: String(u.id) })),
         ];
 
-        // Monta o mapa ID → nome abreviado para exibição no CartaoTarefa
         const mapa = {};
         usuarios.forEach(u => {
           const partes = u.nome.trim().split(' ');
           mapa[String(u.id)] = partes.length > 1
-            ? `${partes[0]} ${partes[1][0]}.`   // ex: "João P."
+            ? `${partes[0]} ${partes[1][0]}.`
             : partes[0];
         });
 
@@ -102,15 +99,14 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
     const idNumerico   = parseInt(responsavelId, 10) || 0;
     const nomeExibicao = mapaAbreviado[responsavelId] ?? 'Não atribuído';
 
-    // Passa os dados brutos para TelaTarefas, que fará o POST na API
     aoCriarTarefa({
       titulo:        titulo.trim(),
       descricao:     descricao.trim(),
       prioridade,
       status,
-      dataLimite:    dataLimite.toLocaleDateString('pt-BR'), // "dd/MM/yyyy"
-      responsavelId: idNumerico,    // int → backend
-      responsavel:   nomeExibicao,  // string → exibição local (CartaoTarefa)
+      dataLimite:    dataLimite.toLocaleDateString('pt-BR'),
+      responsavelId: idNumerico,
+      responsavel:   nomeExibicao,
     });
 
     limparFormulario();
@@ -194,8 +190,8 @@ export default function ModalNovaTarefa({ visivel, aoFechar, aoCriarTarefa }) {
 }
 
 const estilos = StyleSheet.create({
-  espaco:       { height: 14 },
+  espaco:      { height: 14 },
   espacoGrande: { height: 24 },
-  linhaDupla:   { flexDirection: 'row', gap: 10 },
-  metade:       { flex: 1 },
+  linhaDupla:  { flexDirection: 'row', gap: 10 },
+  metade:      { flex: 1 },
 });

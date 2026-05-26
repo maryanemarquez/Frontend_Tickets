@@ -7,20 +7,21 @@ import {
   ScrollView, StyleSheet,
   SafeAreaView, Alert, ActivityIndicator,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
-import cores           from '../../constantes/cores';
-import CampoTexto      from '../../componentes/issoeumatentativa/CampoTexto';
-import CampoSenha      from '../../componentes/issoeumatentativa/CampoSenha';
-import BotaoPrimario   from '../../componentes/issoeumatentativa/BotaoPrimario';
-import BotaoSecundario from '../../componentes/issoeumatentativa/BotaoSecundario';
-import { loginApi }    from '../../api/apiService';
-import { useAuth }     from '../../contextos/AuthContext';
+import cores           from '../constantes/cores';
+import CampoTexto      from '../componentes/campos/CampoTexto';
+import CampoSenha      from '../componentes/campos/CampoSenha';
+import BotaoPrimario   from '../componentes/base/BotaoPrimario';
+import BotaoSecundario from '../componentes/base/BotaoSecundario';
+import { loginApi }    from '../api/apiService';
+import { useAuth }     from '../contextos/AuthContext';
 
 export default function TelaLogin({ navigation }) {
 
-  const [email,       setEmail]       = useState('');
-  const [senha,       setSenha]       = useState('');
-  const [carregando,  setCarregando]  = useState(false);
+  const [email,      setEmail]      = useState('');
+  const [senha,      setSenha]      = useState('');
+  const [carregando, setCarregando] = useState(false);
 
   const { login } = useAuth();
 
@@ -41,10 +42,9 @@ export default function TelaLogin({ navigation }) {
 
     setCarregando(true);
     try {
-      // POST /api/auth/login → { id, nome, email, permissoes }
       const dados = await loginApi(email.trim(), senha);
-      login(dados);                   // salva no AuthContext
-      navigation.replace('Abas');     // navega para as abas principais
+      login(dados);
+      navigation.replace('Abas');
     } catch (erro) {
       const msg = erro.response?.data?.message
         ?? 'Verifique suas credenciais e tente novamente.';
@@ -77,13 +77,13 @@ export default function TelaLogin({ navigation }) {
         {/* ── 1. Header laranja com logo e nome do app ── */}
         <View style={estilos.header}>
           <View style={estilos.logoBox}>
-            <Text style={estilos.logoIcone}>📋</Text>
+            <Ionicons name="card-outline" size={34} color={cores.branco} />
           </View>
           <Text style={estilos.appNome}>TaskFlow</Text>
           <Text style={estilos.appSub}>Gerencie suas tarefas com facilidade</Text>
         </View>
 
-        {/* ── 2. Corpo branco com o formulário ── */}
+        {/* ── 2. Corpo com o formulário de login ── */}
         <View style={estilos.corpo}>
 
           <Text style={estilos.boasVindas}>Bem-vindo de volta! 👋</Text>
@@ -159,7 +159,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 4,
   },
-  logoIcone: { fontSize: 34 },
   appNome: {
     color: cores.branco, fontSize: 24, fontWeight: 'bold',
     fontFamily: 'Courier New', letterSpacing: 0.5,
@@ -184,7 +183,7 @@ const estilos = StyleSheet.create({
     fontFamily: 'Courier New', marginTop: 4,
   },
 
-  linkEsqueci: { alignSelf: 'flex-end', marginTop: 8 },
+  linkEsqueci:  { alignSelf: 'flex-end', marginTop: 8 },
   textoEsqueci: {
     fontSize: 12, color: cores.textoLink,
     textDecorationLine: 'underline', fontFamily: 'Courier New',
@@ -192,7 +191,7 @@ const estilos = StyleSheet.create({
 
   divisorLinha: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   linha:        { flex: 1, height: 1, backgroundColor: cores.bordaCard },
-  divisorTexto: { fontSize: 12, color: '#bca090', fontFamily: 'Courier New' },
+  divisorTexto: { fontSize: 12, color: cores.placeholder, fontFamily: 'Courier New' },
 
   cadastroRow: {
     flexDirection: 'row', alignItems: 'center',

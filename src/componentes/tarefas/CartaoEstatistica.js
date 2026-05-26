@@ -1,5 +1,6 @@
-// componentes/CartaoEstatistica.js
-// Exibe um número + rótulo no cabeçalho (Total, Pendentes, etc.)
+// componentes/tarefas/CartaoEstatistica.js
+// Card do cabeçalho da TelaTarefas: exibe ícone + rótulo + quantidade.
+// Ex: Total (8), Pendentes (3), Em Progresso (4), Finalizadas (1).
 
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -7,7 +8,6 @@ import cores from '../../constantes/cores';
 
 export default function CartaoEstatistica({ rotulo, quantidade, icone, destaque }) {
   return (
-    // Se "destaque" for true, o card fica mais claro (igual ao "Total" na tela)
     <View style={[estilos.card, destaque && estilos.cardDestaque]}>
       <Text style={estilos.icone}>{icone}</Text>
       <Text style={estilos.rotulo}>{rotulo}</Text>
@@ -25,7 +25,7 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
   },
   cardDestaque: {
-    backgroundColor: 'rgba(255,255,255,0.38)', // mais claro = selecionado
+    backgroundColor: 'rgba(255,255,255,0.38)',
   },
   icone: {
     fontSize: 14,
