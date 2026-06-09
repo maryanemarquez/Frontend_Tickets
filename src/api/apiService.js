@@ -1,10 +1,12 @@
+import { Platform } from 'react-native';
 import axios from 'axios';
 
-// ⚠️  Ajuste o BASE_URL conforme seu ambiente:
-//   Emulador Android  → 'http://10.0.2.2:8081/api'
-//   Simulador iOS     → 'http://localhost:8081/api'
-//   Dispositivo físico → 'http://<SEU_IP_LOCAL>:8081/api'
-const BASE_URL = 'http://10.0.2.2:8081/api';
+// Base URL da API, conforme Postman_Collection.json:
+//   GET/POST/PUT/DELETE /api/users  e /api/tickets
+const BASE_HOST = Platform.OS === 'android'
+  ? 'http://10.0.2.2:8081'
+  : 'http://localhost:8081';
+const BASE_URL = `${BASE_HOST}/api`;
 
 export const api = axios.create({
   baseURL: BASE_URL,
