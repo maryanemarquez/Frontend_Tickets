@@ -13,19 +13,20 @@ import TelaLogin   from './src/telas/TelaLogin';
 import TelaTarefas from './src/telas/TelaTarefas';
 import TelaEquipe  from './src/telas/TelaEquipe';
 import TelaConta   from './src/telas/TelaConta';
+import TelaCadastro   from './src/telas/TelaCadastro';
 
 import { AuthProvider } from './src/contextos/AuthContext';
 import cores from './src/constantes/cores';
 
 // Tela de cadastro — placeholder até ser implementada
-function TelaCadastro() {
-  return (
-    <View style={estilos.centralizado}>
-      <Text style={estilos.textoPlaceholder}>Tela de Cadastro</Text>
-      <Text style={estilos.textoSub}>(em construção)</Text>
-    </View>
-  );
-}
+// function TelaCadastro() {
+//   return (
+//     <View style={estilos.centralizado}>
+//       <Text style={estilos.textoPlaceholder}>Tela de Cadastro</Text>
+//       <Text style={estilos.textoSub}>(em construção)</Text>
+//     </View>
+//   );
+// }
 
 const Tab = createBottomTabNavigator();
 
@@ -51,6 +52,7 @@ function NavegacaoAbas() {
       <Tab.Screen name="Tarefas" component={TelaTarefas} options={{ tabBarLabel: 'Tarefas' }} />
       <Tab.Screen name="Equipe"  component={TelaEquipe}  options={{ tabBarLabel: 'Equipe'  }} />
       <Tab.Screen name="Conta"   component={TelaConta}   options={{ tabBarLabel: 'Conta'   }} />
+      <Tab.Screen name="Cadastro"   component={TelaCadastro}   options={{ tabBarLabel: 'Cadastro'   }} />
     </Tab.Navigator>
   );
 }

@@ -46,15 +46,26 @@ export default function ModalConviteMembro({ visivel, aoFechar, aoConvidar }) {
       return;
     }
 
-    await aoConvidar({
-      nome:  nome.trim(),
-      email: email.trim(),
-      senha,
-      funcao,
-    });
+    //await aoConvidar({
+    //  nome:  nome.trim(),
+    //  email: email.trim(),
+    //  senha,
+    //  funcao,
+    //});
 
-    handleFechar();
-    Alert.alert('✅ Membro adicionado!', `${nome} foi adicionado à equipe.`);
+    try{
+      await aoConvidar({
+        nome:  nome.trim(),
+        email: email.trim(),
+        senha,
+        funcao,
+      });
+
+      handleFechar();
+      Alert.alert('✅ Membro adicionado!', `${nome} foi adicionado à equipe.`);
+    } catch (error) {
+      Alert.alert('❌ Erro ao adicionar membro', 'Não foi possível adicionar o membro. Por favor, tente novamente.');
+    }
   }
 
   return (

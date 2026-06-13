@@ -5,8 +5,10 @@ import axios from 'axios';
 //   GET/POST/PUT/DELETE /api/users  e /api/tickets
 const BASE_HOST = Platform.OS === 'android'
   ? 'http://10.0.2.2:8081'
-  : 'http://localhost:8081';
-const BASE_URL = `${BASE_HOST}/api`;
+  : Platform.OS === 'web'
+    ? ''
+    : 'http://localhost:8081';
+const BASE_URL = `${BASE_HOST}/api`.replace(/\/api\/api$/, '/api');
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -18,10 +20,31 @@ export const api = axios.create({
 // POST /api/auth/login
 // Body:    { email: string, senha: string }
 // Retorna: { id, nome, email, permissoes[] }
+// export async function loginApi(email, senha) {
+//  const resposta = await api.post('/auth/login', { email, senha });
+//  return resposta.data;
+//}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
 export async function loginApi(email, senha) {
-  const resposta = await api.post('/auth/login', { email, senha });
-  return resposta.data;
+  const resposta = await api.get('/users');
+  const usuarios = resposta.data;
+
+  // Procura um usuário que tenha o mesmo email E a mesma senha
+  const usuarioEncontrado = usuarios.find(
+    (u) => u.email === email && u.senha === senha
+  );
+
+  if (!usuarioEncontrado) {
+    // Simula o mesmo formato de erro que o axios lançaria numa API real
+    const erro = new Error('Credenciais inválidas');
+    erro.response = { data: { message: 'E-mail ou senha incorretos.' } };
+    throw erro;
+  }
+
+  return usuarioEncontrado;
 }
+
 
 // ── Tickets ───────────────────────────────────────────────────────────────────
 // GET /api/tickets
@@ -63,6 +86,19 @@ export async function listarUsuarios() {
 export async function criarUsuario(dados) {
   const resposta = await api.post('/users', dados);
   return resposta.data;
+}
+
+// Helper específico para o cadastro da tela de cadastro.
+// Mantém o payload compatível com a collection Postman: nome, email, senha,
+// tarefasAtribuidas e permissoes.
+export async function cadastrarApi(nome, email, senha) {
+  return criarUsuario({
+    nome,
+    email,
+    senha,
+    tarefasAtribuidas: [],
+    permissoes: ['user'],
+  });
 }
 
 // PUT /api/users/{id}
